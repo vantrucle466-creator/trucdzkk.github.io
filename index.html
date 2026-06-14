@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Văn Trực Store | Chính thức</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, 'SF Pro Display', 'Inter', sans-serif; background: #080A16; color: #fff; overflow-x: hidden; }
+        .app { max-width: 500px; margin: 0 auto; background: radial-gradient(circle at 20% 0%, #0B1025, #080A16); min-height: 100vh; position: relative; padding-bottom: 90px; }
+        .glass { background: rgba(12,12,20,0.75); backdrop-filter: blur(18px); border: 1px solid rgba(79,93,255,0.2); }
+        .header { position: sticky; top: 0; background: rgba(12,12,20,0.92); backdrop-filter: blur(20px); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; z-index: 100; border-bottom: 1px solid rgba(79,93,255,0.1); }
+        .close-btn, .menu-btn { width: 40px; height: 40px; background: rgba(79,93,255,0.1); border-radius: 30px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
+        .logo-area { text-align: center; }
+        .logo-area h1 { font-size: 20px; font-weight: 700; background: linear-gradient(135deg, #fff, #6D5BFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo-area p { font-size: 10px; color: #4F5DFF; }
+        .user-card { margin: 20px; padding: 18px; background: linear-gradient(135deg, rgba(18,27,58,0.85), rgba(8,10,22,0.95)); backdrop-filter: blur(25px); border-radius: 28px; border: 1px solid rgba(79,93,255,0.5); display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+        .avatar { width: 56px; height: 56px; background: linear-gradient(135deg, #4F5DFF, #6D5BFF); border-radius: 60px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+        .user-info { flex: 1; }
+        .user-name { font-weight: 700; font-size: 17px; }
+        .user-id { font-size: 11px; color: #aaa; }
+        .badge { background: #00E39A20; border: 1px solid #00E39A; border-radius: 40px; padding: 3px 10px; font-size: 9px; color: #00E39A; display: inline-block; margin-top: 6px; }
+        .badge.locked { background: #FF444420; border-color: #FF4444; color: #FF4444; }
+        .balance-section { text-align: right; margin-left: auto; }
+        .balance { font-weight: 800; font-size: 20px; color: #FFC72E; }
+        .balance small { font-size: 10px; color: #aaa; }
+        .lang-switch { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+        .lang-btn { background: #121B3A; padding: 4px 12px; border-radius: 40px; font-size: 11px; cursor: pointer; }
+        .lang-btn.active { background: #4F5DFF; box-shadow: 0 0 6px #4F5DFF; }
+        .tabbar { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 470px; background: rgba(12,12,20,0.88); backdrop-filter: blur(25px); border-radius: 32px; display: flex; justify-content: space-between; padding: 6px 12px; z-index: 200; }
+        .tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: #aaa; cursor: pointer; padding: 6px 0; border-radius: 28px; transition: 0.15s; }
+        .tab-item.active { color: #6D5BFF; background: rgba(79,93,255,0.15); }
+        .tab-icon { font-size: 22px; }
+        .page { display: none; padding: 0 16px 20px; animation: fadeUp 0.25s ease; }
+        .page.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title { font-size: 18px; font-weight: 600; margin: 20px 0 8px 0; display: flex; align-items: center; gap: 8px; }
+        .sub { font-size: 13px; color: #aaa; margin-bottom: 14px; }
+        .game-select-card, .package-card, .stats-card, .history-item, .deposit-item, .user-item, .inventory-item { background: rgba(18,27,58,0.6); backdrop-filter: blur(10px); border-radius: 24px; padding: 14px; margin-bottom: 12px; border: 1px solid rgba(79,93,255,0.2); cursor: pointer; transition: 0.1s; }
+        .game-select-card { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .package-card { cursor: pointer; }
+        .package-card.selected { border: 2px solid #4F5DFF; background: rgba(79,93,255,0.2); transform: scale(1.01); }
+        .price { color: #00E39A; font-weight: 700; font-size: 18px; }
+        .stock { font-size: 12px; color: #FFC72E; }
+        .stepper { display: inline-flex; align-items: center; gap: 16px; background: #121B3A; padding: 6px 20px; border-radius: 60px; margin: 16px 0; }
+        .stepper-btn { width: 36px; height: 36px; border-radius: 40px; background: #0B1025; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; }
+        .buy-btn { width: 100%; padding: 16px; border-radius: 60px; font-weight: 700; font-size: 18px; text-align: center; background: #0E1432; color: #777; margin: 20px 0 30px; cursor: pointer; }
+        .buy-btn.active { background: linear-gradient(95deg, #4F5DFF, #6D5BFF); color: white; box-shadow: 0 0 12px #4F5DFF; }
+        .sheet-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 300; display: none; align-items: center; justify-content: center; }
+        .sheet { background: #0B1025; border-radius: 32px; padding: 20px; width: 90%; max-width: 340px; text-align: center; }
+        .game-option { display: flex; justify-content: space-between; padding: 14px; border-radius: 24px; background: #121B3A; margin-bottom: 10px; cursor: pointer; }
+        .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #00E39A; color: #080A16; padding: 10px 24px; border-radius: 60px; font-weight: bold; z-index: 9999; display: none; white-space: nowrap; }
+        .input-nap { width: 100%; padding: 15px; border-radius: 60px; border: none; background: #121B3A; color: white; font-size: 16px; margin: 12px 0; outline: none; }
+        .qr-btn { background: linear-gradient(95deg, #FFC72E, #FF9800); padding: 16px; border-radius: 60px; text-align: center; font-weight: bold; cursor: pointer; }
+        .history-item { display: flex; justify-content: space-between; font-size: 13px; flex-wrap: wrap; gap: 5px; }
+        .ref-link { background: #0B1025; padding: 10px; border-radius: 40px; font-size: 12px; word-break: break-all; margin: 8px 0; }
+        .copy-btn { background: #4F5DFF; border: none; padding: 6px 12px; border-radius: 40px; color: white; font-size: 12px; cursor: pointer; }
+        canvas { background: white; border-radius: 16px; padding: 10px; margin: 10px auto; display: block; }
+        .close-qr-btn { margin-top: 20px; background: #4F5DFF; padding: 10px; border-radius: 40px; cursor: pointer; display:inline-block; }
+        .form { padding: 30px 20px; }
+        .form input { width: 100%; padding: 14px; margin: 10px 0; border-radius: 60px; border: none; background: #121B3A; color: white; font-size: 16px; }
+        .form button { width: 100%; padding: 14px; border-radius: 60px; background: #4F5DFF; color: white; font-weight: bold; border: none; margin-top: 10px; cursor: pointer; }
+        .switch-form { text-align: center; margin-top: 20px; color: #4F5DFF; cursor: pointer; }
+        .hidden { display: none; }
+        .admin-badge { background: #FFC72E; color: #080A16; }
+        .approve-btn, .lock-btn, .unlock-btn, .add-account-btn { background: #00E39A; color: #080A16; border: none; padding: 6px 12px; border-radius: 40px; cursor: pointer; margin: 5px; font-size: 13px; }
+        .lock-btn { background: #FF4444; color: white; }
+        .unlock-btn { background: #4F5DFF; color: white; }
+        .pending { color: #FFC72E; }
+        .approved { color: #00E39A; }
+        .inventory-item { display: flex; justify-content: space-between; align-items: center; }
+        .account-detail { margin-top: 8px; padding: 8px; background: #0B1025; border-radius: 16px; font-size: 12px; word-break: break-all; }
+
+        /* ===== MODAL THÊM TÀI KHOẢN (FIX CHÍNH) ===== */
+        #addAccountModal { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(10px); z-index: 9000; display:none; align-items:center; justify-content:center; }
+        #addAccountModal .modal-box { background: #0F1630; border-radius: 28px; padding: 24px 20px; width: 92%; max-width: 360px; border: 1px solid rgba(79,93,255,0.4); }
+        #addAccountModal h3 { font-size: 17px; font-weight: 700; margin-bottom: 16px; text-align:center; color:#6D5BFF; }
+        #addAccountModal .modal-label { font-size: 12px; color: #aaa; margin: 10px 0 4px 8px; }
+        #addAccountModal input { width:100%; padding: 13px 16px; border-radius: 50px; border: 1px solid rgba(79,93,255,0.3); background: #121B3A; color: white; font-size: 15px; outline: none; margin-bottom: 2px; }
+        #addAccountModal input:focus { border-color: #4F5DFF; box-shadow: 0 0 0 3px rgba(79,93,255,0.2); }
+        .modal-actions { display:flex; gap:10px; margin-top:18px; }
+        .modal-btn-cancel { flex:1; padding: 13px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: #aaa; font-size: 15px; cursor: pointer; }
+        .modal-btn-save { flex:2; padding: 13px; border-radius: 50px; border: none; background: linear-gradient(95deg, #4F5DFF, #6D5BFF); color: white; font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: 0 0 10px rgba(79,93,255,0.4); }
+        #addAccProdName { font-size: 13px; color: #FFC72E; text-align:center; margin-bottom: 12px; background: rgba(255,199,46,0.1); border-radius: 20px; padding: 6px 12px; }
+
+        /* ===== ERROR MESSAGES ===== */
+        .field-err { color: #FF4444; font-size: 12px; margin: -6px 0 6px 16px; display: none; }
+        .field-err.show { display: block; }
+        .form input.error { border: 1.5px solid #FF4444 !important; background: #1A0A0A !important; }
+        .form input { border: 1.5px solid transparent; transition: border 0.2s, background 0.2s; }
+        .success-banner { background: #00E39A15; border: 1px solid #00E39A; border-radius: 20px; padding: 12px 16px; margin-bottom: 10px; font-size: 13px; color: #00E39A; text-align: center; display: none; }
+        .success-banner.show { display: block; }
+    </style>
+</head>
+<body>
+<div id="authContainer" class="app">
+    <div class="header"><div></div><div class="logo-area"><h1>Văn Trực Store</h1><p>mini app</p></div><div></div></div>
+    <div id="loginForm" class="form">
+        <h2 style="text-align:center;margin-bottom:20px;" data-i18n="login_title">Đăng nhập</h2>
+        <div id="loginSuccessBanner" class="success-banner">✅ Đăng ký thành công! Vui lòng đăng nhập.</div>
+        <input type="email" id="loginEmail" placeholder="Email của bạn (@gmail.com)" autocomplete="off">
+        <div class="field-err" id="loginEmailErr"></div>
+        <input type="password" id="loginPassword" placeholder="Mật khẩu">
+        <div class="field-err" id="loginPwdErr"></div>
+        <button id="doLogin" data-i18n="login_btn">Đăng nhập</button>
+        <div class="switch-form" id="showRegister" data-i18n="no_account">Chưa có tài khoản? Đăng ký</div>
+    </div>
+    <div id="registerForm" class="form hidden">
+        <h2 style="text-align:center;margin-bottom:20px;" data-i18n="register_title">Đăng ký</h2>
+        <input type="text" id="regName" placeholder="Tên hiển thị (VD: Nguyễn Văn A)">
+        <div class="field-err" id="regNameErr"></div>
+        <input type="email" id="regEmail" placeholder="Email (@gmail.com bắt buộc)">
+        <div class="field-err" id="regEmailErr"></div>
+        <input type="password" id="regPassword" placeholder="Mật khẩu (tối thiểu 6 ký tự)">
+        <div class="field-err" id="regPwdErr"></div>
+        <input type="password" id="regConfirm" placeholder="Xác nhận mật khẩu">
+        <div class="field-err" id="regConfirmErr"></div>
+        <button id="doRegister" data-i18n="register_btn">Đăng ký</button>
+        <div class="switch-form" id="showLogin" data-i18n="has_account">Đã có tài khoản? Đăng nhập</div>
+    </div>
+</div>
+
+<div id="appContainer" class="app" style="display:none">
+    <div class="header">
+        <div class="close-btn">✕</div>
+        <div class="logo-area"><h1>Văn Trực Store</h1><p>mini app</p></div>
+        <div class="menu-btn">⋯</div>
+    </div>
+    <div class="user-card">
+        <div class="avatar">👤</div>
+        <div class="user-info"><div class="user-name" id="userName"></div><div class="user-id" id="userId"></div><div class="badge" id="userBadge">CUSTOMER</div><div id="lockedBadge" class="badge locked hidden" data-i18n="locked">BỊ KHÓA</div></div>
+        <div class="balance-section"><div class="balance" id="userBalance">0đ<small data-i18n="balance"> Số dư</small></div><div class="lang-switch"><div class="lang-btn active" data-lang="vi">VI</div><div class="lang-btn" data-lang="en">EN</div></div></div>
+    </div>
+
+    <div id="page-muakey" class="page active">
+        <!-- HEADER BANNER -->
+        <div style="background:linear-gradient(135deg,rgba(79,93,255,0.25),rgba(109,91,255,0.15));border-radius:24px;padding:18px;margin-bottom:4px;border:1px solid rgba(79,93,255,0.3);">
+            <div style="font-size:22px;font-weight:800;">🔑 Mua Key Game</div>
+            <div style="font-size:13px;color:#aaa;margin-top:4px;">Hệ thống tự động cấp key ngay sau khi mua</div>
+        </div>
+
+        <div class="section-title" style="margin-top:18px;">🎮 Chọn ứng dụng</div>
+        <div id="selectedGameCard" class="game-select-card" onclick="openGameSheet()">
+            <span data-i18n="tap_choose_game">📱 Nhấn để chọn game / tool</span><span style="color:#4F5DFF;font-size:20px;">›</span>
+        </div>
+
+        <div class="section-title">📦 Chọn gói</div>
+        <div id="packageList"></div>
+
+        <div style="display:flex;align-items:center;gap:12px;margin:16px 0;">
+            <div style="font-size:13px;color:#aaa;">Số lượng:</div>
+            <div class="stepper"><div class="stepper-btn" onclick="changeQty(-1)">−</div><div class="stepper-value" id="qtyVal">1</div><div class="stepper-btn" onclick="changeQty(1)">+</div></div>
+        </div>
+        <div id="buyKeyBtn" class="buy-btn">Mua ngay</div>
+    </div>
+
+    <div id="page-muaacc" class="page">
+        <!-- HEADER BANNER -->
+        <div style="background:linear-gradient(135deg,rgba(0,227,154,0.15),rgba(0,180,120,0.1));border-radius:24px;padding:18px;margin-bottom:4px;border:1px solid rgba(0,227,154,0.3);">
+            <div style="font-size:22px;font-weight:800;">📘 Mua Tài Khoản</div>
+            <div style="font-size:13px;color:#aaa;margin-top:4px;">Account uy tín, giao ngay sau khi thanh toán</div>
+        </div>
+
+        <div class="section-title" style="margin-top:18px;">🛒 Chọn loại tài khoản</div>
+        <div id="accList"></div>
+
+        <div style="display:flex;align-items:center;gap:12px;margin:16px 0;">
+            <div style="font-size:13px;color:#aaa;">Số lượng:</div>
+            <div class="stepper"><div class="stepper-btn" onclick="changeQtyAcc(-1)">−</div><div class="stepper-value" id="qtyAccVal">1</div><div class="stepper-btn" onclick="changeQtyAcc(1)">+</div></div>
+        </div>
+        <div id="buyAccBtn" class="buy-btn">Mua ngay</div>
+    </div>
+    <div id="page-naptien" class="page">
+        <div class="section-title">💰 <span data-i18n="nap_title">Nạp Tiền Tự Động 24/7</span></div><div class="sub" data-i18n="nap_sub">Tạo QR, Admin duyệt</div>
+        <input type="number" id="tienNap" class="input-nap" placeholder="Nhập số tiền (tối thiểu 2.000đ)" value="50000">
+        <div id="qrBtn" class="qr-btn" data-i18n="create_qr">📲 TẠO MÃ QR NẠP TIỀN</div>
+        <div class="section-title">📜 <span data-i18n="nap_history">Lịch Sử Nạp</span></div><div id="napHistory"></div>
+    </div>
+    <div id="page-topnap" class="page">
+        <div class="section-title">🏆 <span data-i18n="top_title">Bảng Xếp Hạng</span></div><div class="sub" data-i18n="top_sub">Top người dùng nạp nhiều nhất</div>
+        <div id="topList"></div>
+    </div>
+    <div id="page-canhan" class="page">
+        <div class="section-title">👤 <span data-i18n="profile">Cá Nhân</span></div>
+        <div class="stats-card"><div data-i18n="overview">📊 Tổng quan</div><div id="statsOverview"></div></div>
+        <div class="stats-card"><div data-i18n="ref_system">🔗 Hệ thống giới thiệu (10% hoa hồng)</div><div class="ref-link" id="refLinkDisplay"></div><button class="copy-btn" onclick="copyRefLink()" data-i18n="copy_link">Copy Link</button><div data-i18n="commission">Tiền hoa hồng:</div> <span id="commissionAmount">0đ</span></div>
+        <div class="section-title" data-i18n="my_inventory">📦 Kho của bạn (nhấn để xem chi tiết)</div><div id="purchasedHistory"></div>
+        <div class="section-title" data-i18n="recent_tx">🕒 Giao dịch gần đây</div><div id="recentTrans"></div>
+        <div class="buy-btn" onclick="logout()" data-i18n="logout">Đăng xuất</div>
+    </div>
+
+    <div id="adminPanel" style="display:none; margin-top:10px; padding: 0 16px;">
+        <div class="section-title">🛠️ <span data-i18n="admin_panel">Admin: Quản lý</span></div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;">
+            <button class="lang-btn" id="showUsersBtn" data-i18n="manage_users">Quản lý người dùng</button>
+            <button class="lang-btn" id="showPendingBtn" data-i18n="approve_deposits">Duyệt nạp</button>
+            <button class="lang-btn" id="showAccountsBtn" data-i18n="manage_products">Quản lý tài khoản (Key/Acc)</button>
+            <button class="lang-btn" id="showAllPurchasesBtn" data-i18n="all_purchases">Lịch sử mua hàng</button>
+        </div>
+        <div id="adminUsersList"></div>
+        <div id="adminPendingList"></div>
+        <div id="adminAccountsList"></div>
+        <div id="adminPurchasesList"></div>
+    </div>
+
+    <div id="gameSheet" class="sheet-overlay" onclick="closeSheet(event)">
+        <div class="sheet" style="max-height:80vh;overflow-y:auto;text-align:left;">
+            <div style="font-weight:800;font-size:17px;text-align:center;margin-bottom:16px;color:#fff;">🎮 Chọn Game / Tool</div>
+            <div class="game-option" onclick="selectGame('Fluorite')"><span>💎 Fluorite</span><span>›</span></div>
+            <div class="game-option" onclick="selectGame('Migul Lite')"><span>⚡ Migul Lite</span><span>›</span></div>
+            <div class="game-option" onclick="selectGame('Migul Pro')"><span>🔥 Migul Pro</span><span>›</span></div>
+            <div class="game-option" onclick="selectGame('CheatProxyVip iOS')"><span>📱 CheatProxyVip iOS</span><span>›</span></div>
+            <div class="game-option" onclick="selectGame('Drip Client No Root')"><span>🌐 Drip Client No Root</span><span>›</span></div>
+            <div class="game-option" onclick="selectGame('Chứng Chỉ+Unban')"><span>🪪 Chứng Chỉ Lấy Ngay+Unban</span><span>›</span></div>
+            <div class="game-option" onclick="selectGame('Proxy Drip ADR')"><span>📡 Proxy Drip ADR</span><span>›</span></div>
+
+        </div>
+    </div>
+    <div id="qrModal" class="sheet-overlay" onclick="closeQrModal(event)">
+        <div class="sheet"><div id="qrCodeContainer"></div><div id="qrDetail"></div><div class="close-qr-btn" onclick="closeQrModal()" data-i18n="close">Đóng</div></div>
+    </div>
+    <div class="toast" id="toastMsg">✅ Thành công</div>
+    <div class="tabbar">
+        <div class="tab-item active" data-page="muakey"><div class="tab-icon">🔑</div><span>Mua Key</span></div>
+        <div class="tab-item" data-page="muaacc"><div class="tab-icon">📘</div><span>Mua Acc</span></div>
+        <div class="tab-item" data-page="naptien"><div class="tab-icon">💳</div><span>Nạp Tiền</span></div>
+        <div class="tab-item" data-page="topnap"><div class="tab-icon">🏅</div><span>Top Nạp</span></div>
+        <div class="tab-item" data-page="canhan"><div class="tab-icon">👤</div><span>Cá Nhân</span></div>
+    </div>
+</div>
+
+<!-- ===== MODAL THÊM TÀI KHOẢN (THAY THẾ PROMPT) ===== -->
+<div id="addAccountModal">
+    <div class="modal-box">
+        <h3>➕ Thêm Tài Khoản / Key</h3>
+        <div id="addAccProdName">---</div>
+        <div class="modal-label">🔐 Tên đăng nhập / Key</div>
+        <input type="text" id="addAccUsername" placeholder="Nhập username hoặc key..." autocomplete="off">
+        <div class="modal-label">🔑 Mật khẩu / Key Code</div>
+        <input type="text" id="addAccPassword" placeholder="Nhập mật khẩu hoặc mã key..." autocomplete="off">
+        <div class="modal-label">📝 Ghi chú (không bắt buộc)</div>
+        <input type="text" id="addAccNote" placeholder="VD: Rank cao, Log GG..." autocomplete="off">
+        <div class="modal-actions">
+            <button class="modal-btn-cancel" onclick="closeAddAccountModal()">Hủy</button>
+            <button class="modal-btn-save" onclick="saveNewAccount()">✅ Lưu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const translations = {
+        vi: {
+            login_title:"Đăng nhập", login_btn:"Đăng nhập", no_account:"Chưa có tài khoản? Đăng ký",
+            register_title:"Đăng ký", register_btn:"Đăng ký", has_account:"Đã có tài khoản? Đăng nhập",
+            buy_key_title:"Mua Key Game/Tool", buy_key_sub:"Hệ thống tự động cấp Key",
+            choose_app:"CHỌN ỨNG DỤNG", tap_choose_game:"📱 Nhấn chọn game", choose_package:"CHỌN GÓI", buy_now:"Mua ngay",
+            buy_acc_title:"Mua Tài Khoản", buy_acc_sub:"Mua Account uy tín",
+            nap_title:"Nạp Tiền Tự Động 24/7", nap_sub:"Tạo QR, Admin duyệt", create_qr:"📲 TẠO MÃ QR NẠP TIỀN", nap_history:"Lịch Sử Nạp",
+            top_title:"Bảng Xếp Hạng", top_sub:"Top người dùng nạp nhiều nhất",
+            profile:"Cá Nhân", overview:"📊 Tổng quan", ref_system:"🔗 Hệ thống giới thiệu (10% hoa hồng)", copy_link:"Copy Link", commission:"Tiền hoa hồng:", my_inventory:"📦 Kho của bạn (nhấn để xem chi tiết)", recent_tx:"🕒 Giao dịch gần đây", logout:"Đăng xuất",
+            admin_panel:"Admin: Quản lý", manage_users:"Quản lý người dùng", approve_deposits:"Duyệt nạp", manage_products:"Quản lý tài khoản (Key/Acc)", all_purchases:"Lịch sử mua hàng",
+            choose_item:"Chọn Mục", close:"Đóng", balance:"Số dư", locked:"BỊ KHÓA",
+            tab_buy_key:"Mua Key", tab_buy_acc:"Mua Acc", tab_deposit:"Nạp Tiền", tab_top:"Top Nạp", tab_profile:"Cá Nhân"
+        },
+        en: {
+            login_title:"Login", login_btn:"Login", no_account:"No account? Register",
+            register_title:"Register", register_btn:"Sign up", has_account:"Already have an account? Login",
+            buy_key_title:"Buy Key Game/Tool", buy_key_sub:"Auto key delivery",
+            choose_app:"CHOOSE APP", tap_choose_game:"📱 Tap to select game", choose_package:"CHOOSE PACKAGE", buy_now:"Buy now",
+            buy_acc_title:"Buy Account", buy_acc_sub:"Reliable Accounts",
+            nap_title:"Auto Deposit 24/7", nap_sub:"Create QR, Admin approves", create_qr:"📲 CREATE QR CODE", nap_history:"Deposit History",
+            top_title:"Leaderboard", top_sub:"Top depositors",
+            profile:"Profile", overview:"📊 Overview", ref_system:"🔗 Referral System (10% commission)", copy_link:"Copy Link", commission:"Commission:", my_inventory:"📦 Your Inventory (tap for details)", recent_tx:"🕒 Recent Transactions", logout:"Logout",
+            admin_panel:"Admin: Management", manage_users:"Manage Users", approve_deposits:"Approve Deposits", manage_products:"Manage Account (Key/Acc)", all_purchases:"Purchase History",
+            choose_item:"Choose Item", close:"Close", balance:"Balance", locked:"LOCKED",
+            tab_buy_key:"Buy Key", tab_buy_acc:"Buy Acc", tab_deposit:"Deposit", tab_top:"Top Up", tab_profile:"Profile"
+        }
+    };
+    let currentLang = localStorage.getItem("lang") || "vi";
+    function t(key) { return translations[currentLang][key] || key; }
+    function updateLanguage() {
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+            let key = el.getAttribute("data-i18n");
+            if(translations[currentLang][key]) el.innerText = translations[currentLang][key];
+        });
+        document.querySelectorAll(".lang-btn").forEach(btn => {
+            if(btn.dataset.lang === currentLang) btn.classList.add("active");
+            else btn.classList.remove("active");
+        });
+        if(typeof updateBuyKeyButton === 'function') updateBuyKeyButton();
+        if(typeof updateBuyAccButton === 'function') updateBuyAccButton();
+        renderTopList();
+        renderAdminUsersList();
+        renderAdminPendingList();
+        renderAdminAccountsList();
+        renderAdminPurchasesList();
+        renderNapHistory();
+    }
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if(!btn.dataset.lang) return;
+            currentLang = btn.dataset.lang;
+            localStorage.setItem("lang", currentLang);
+            updateLanguage();
+        });
+    });
+
+    let currentUser = null;
+    const STORAGE_USERS = "van_truc_users_v7";
+    const STORAGE_PENDING = "pending_deposits_v7";
+    const STORAGE_PRODUCTS = "product_accounts_v10";
+
+    function initData() {
+        if(!localStorage.getItem(STORAGE_USERS)) {
+            let admin = { email:"truc@gmail.com", password:"trucdzkk", name:"Admin", id:"ADMIN001", role:"admin", balance:0, commission:0, napHistory:[], purchasedItems:[], recentTransactions:[], totalSpent:0, totalRecharge:0, totalOrders:0, locked:false };
+            let demo = { email:"demo@gmail.com", password:"123456", name:"Nguyễn Văn A", id:"8491739478", role:"user", balance:80000, commission:0, napHistory:[{ money:40000, code:"NAP84917394789265", time:"2026-06-13 00:14", status:"approved" }], purchasedItems:[], recentTransactions:[], totalSpent:0, totalRecharge:80000, totalOrders:0, locked:false };
+            localStorage.setItem(STORAGE_USERS, JSON.stringify([admin, demo]));
+        }
+        if(!localStorage.getItem(STORAGE_PENDING)) localStorage.setItem(STORAGE_PENDING, JSON.stringify([]));
+        if(!localStorage.getItem(STORAGE_PRODUCTS)) {
+            let products = {
+                // Fluorite
+                "Fluorite - 1 Ngày": { type:"key", accounts:[] },
+                "Fluorite - 7 Ngày": { type:"key", accounts:[] },
+                "Fluorite - 31 Ngày": { type:"key", accounts:[] },
+                // Migul Lite
+                "Migul Lite - 1 Ngày": { type:"key", accounts:[] },
+                "Migul Lite - 7 Ngày": { type:"key", accounts:[] },
+                "Migul Lite - 30 Ngày": { type:"key", accounts:[] },
+                // Migul Pro
+                "Migul Pro - Test 1h": { type:"key", accounts:[] },
+                "Migul Pro - 1 Ngày": { type:"key", accounts:[] },
+                "Migul Pro - 7 Ngày": { type:"key", accounts:[] },
+                "Migul Pro - 30 Ngày": { type:"key", accounts:[] },
+                // CheatProxyVip iOS
+                "CheatProxyVip iOS - 1 Ngày 1 UID": { type:"key", accounts:[] },
+                "CheatProxyVip iOS - 5 Ngày 1 UID": { type:"key", accounts:[] },
+                "CheatProxyVip iOS - Tuần 1 UID": { type:"key", accounts:[] },
+                "CheatProxyVip iOS - Tuần 5 UID": { type:"key", accounts:[] },
+                "CheatProxyVip iOS - Vĩnh Viễn 1 UID": { type:"key", accounts:[] },
+                "CheatProxyVip iOS - Vĩnh Viễn 5 UID": { type:"key", accounts:[] },
+                // Drip Client No Root
+                "Drip Client No Root - 1 Ngày": { type:"key", accounts:[] },
+                "Drip Client No Root - 3 Ngày": { type:"key", accounts:[] },
+                "Drip Client No Root - 7 Ngày": { type:"key", accounts:[] },
+                "Drip Client No Root - 15 Ngày": { type:"key", accounts:[] },
+                "Drip Client No Root - 30 Ngày": { type:"key", accounts:[] },
+                // Chứng Chỉ+Unban
+                "Chứng Chỉ+Unban - 1 Năm KBH": { type:"key", accounts:[] },
+                "Chứng Chỉ+Unban - 1 Năm BH 2 Tháng": { type:"key", accounts:[] },
+                // Proxy Drip ADR
+                "Proxy Drip ADR - 1 Ngày": { type:"key", accounts:[] },
+                "Proxy Drip ADR - 1 Tuần": { type:"key", accounts:[] },
+                "Proxy Drip ADR - 1 Tháng": { type:"key", accounts:[] },
+
+                "Acc Log GG": { type:"account", accounts:[ { username:"loggg_user1", password:"pass123", note:"Log GG" } ] },
+                "Acc Rank Cao": { type:"account", accounts:[ { username:"rankvip", password:"rankpass", note:"Rank cao" } ] }
+            };
+            localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+        }
+    }
+    function getProducts() { return JSON.parse(localStorage.getItem(STORAGE_PRODUCTS)); }
+    function saveProducts(products) { localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products)); }
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_USERS)); }
+    function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+    function getPending() { return JSON.parse(localStorage.getItem(STORAGE_PENDING)); }
+    function savePending(pending) { localStorage.setItem(STORAGE_PENDING, JSON.stringify(pending)); }
+
+    document.getElementById("doRegister")?.addEventListener("click", () => {
+        let name = document.getElementById("regName").value.trim();
+        let email = document.getElementById("regEmail").value.trim();
+        let pwd = document.getElementById("regPassword").value;
+        let confirm = document.getElementById("regConfirm").value;
+        clearRegisterErrors();
+        let hasError = false;
+        if(!name) { showFieldError("regName", "regNameErr", "⚠️ Vui lòng nhập tên hiển thị"); hasError = true; }
+        if(!email) { showFieldError("regEmail", "regEmailErr", "⚠️ Vui lòng nhập email"); hasError = true; }
+        else if(email === "admin" || !/^[^\s@]+@gmail\.com$/.test(email)) { showFieldError("regEmail", "regEmailErr", "⚠️ Email phải có dạng ten@gmail.com"); hasError = true; }
+        if(!pwd) { showFieldError("regPassword", "regPwdErr", "⚠️ Vui lòng nhập mật khẩu"); hasError = true; }
+        else if(pwd.length < 6) { showFieldError("regPassword", "regPwdErr", "⚠️ Mật khẩu tối thiểu 6 ký tự"); hasError = true; }
+        if(!confirm) { showFieldError("regConfirm", "regConfirmErr", "⚠️ Vui lòng xác nhận mật khẩu"); hasError = true; }
+        else if(pwd !== confirm) { showFieldError("regConfirm", "regConfirmErr", "❌ Mật khẩu xác nhận không khớp"); hasError = true; }
+        if(hasError) return;
+        let users = getUsers();
+        if(users.find(u => u.email === email)) { showFieldError("regEmail", "regEmailErr", "❌ Email này đã được đăng ký rồi"); return; }
+        let newId = Math.floor(Math.random() * 9000000000) + 1000000000;
+        let newUser = { email, password:pwd, name, id:newId.toString(), role:"user", balance:0, commission:0, napHistory:[], purchasedItems:[], recentTransactions:[], totalSpent:0, totalRecharge:0, totalOrders:0, locked:false };
+        users.push(newUser);
+        saveUsers(users);
+        document.getElementById("registerForm").classList.add("hidden");
+        document.getElementById("loginForm").classList.remove("hidden");
+        let banner = document.getElementById("loginSuccessBanner");
+        if(banner) { banner.classList.add("show"); setTimeout(()=>banner.classList.remove("show"), 4000); }
+    });
+
+    document.getElementById("doLogin")?.addEventListener("click", () => {
+        let email = document.getElementById("loginEmail").value.trim();
+        let pwd = document.getElementById("loginPassword").value;
+        clearLoginErrors();
+        let hasError = false;
+        if(!email) { showFieldError("loginEmail", "loginEmailErr", "⚠️ Vui lòng nhập email"); hasError = true; }
+        else if(email !== "admin" && !/^[^\s@]+@gmail\.com$/.test(email)) { showFieldError("loginEmail", "loginEmailErr", "⚠️ Email phải có dạng @gmail.com"); hasError = true; }
+        if(!pwd) { showFieldError("loginPassword", "loginPwdErr", "⚠️ Vui lòng nhập mật khẩu"); hasError = true; }
+        if(hasError) return;
+        let users = getUsers();
+        let userByEmail = users.find(u => u.email === email);
+        if(!userByEmail) { showFieldError("loginEmail", "loginEmailErr", "❌ Email này chưa được đăng ký"); return; }
+        if(userByEmail.password !== pwd) { showFieldError("loginPassword", "loginPwdErr", "❌ Mật khẩu không đúng"); return; }
+        currentUser = JSON.parse(JSON.stringify(userByEmail));
+        localStorage.setItem("currentUserEmail", currentUser.email);
+        showApp();
+        setTimeout(() => showToast(`✅ Chào mừng ${currentUser.name}! Đăng nhập thành công`, true), 300);
+    });
+
+    function showApp() {
+        document.getElementById("authContainer").style.display = "none";
+        document.getElementById("appContainer").style.display = "block";
+        loadUserData();
+        renderAll();
+        if(currentUser.role === "admin") {
+            document.querySelectorAll('.tab-item').forEach(tab => {
+                let page = tab.getAttribute('data-page');
+                if(page === 'muakey' || page === 'muaacc') tab.style.display = 'none';
+            });
+            document.getElementById('page-muakey').style.display = 'none';
+            document.getElementById('page-muaacc').style.display = 'none';
+            let firstVisibleTab = document.querySelector('.tab-item:not([style*="display: none"])');
+            if(firstVisibleTab && !firstVisibleTab.classList.contains('active')) {
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                firstVisibleTab.classList.add('active');
+                let pageId = firstVisibleTab.getAttribute('data-page');
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                let activePage = document.getElementById(`page-${pageId}`);
+                if(activePage) activePage.classList.add('active');
+            }
+            document.getElementById("adminPanel").style.display = "block";
+            document.getElementById("userBadge").innerText = "ADMIN";
+            document.getElementById("userBadge").classList.add("admin-badge");
+            document.getElementById("lockedBadge").classList.add("hidden");
+            renderAdminUsersList();
+            renderAdminPendingList();
+            renderAdminAccountsList();
+            renderAdminPurchasesList();
+            document.getElementById("showUsersBtn").onclick = () => { clearAdminSections(); renderAdminUsersList(); };
+            document.getElementById("showPendingBtn").onclick = () => { clearAdminSections(); renderAdminPendingList(); };
+            document.getElementById("showAccountsBtn").onclick = () => { clearAdminSections(); renderAdminAccountsList(); };
+            document.getElementById("showAllPurchasesBtn").onclick = () => { clearAdminSections(); renderAdminPurchasesList(); };
+        } else {
+            document.querySelectorAll('.tab-item').forEach(tab => tab.style.display = 'flex');
+            document.getElementById('page-muakey').style.display = 'block';
+            document.getElementById('page-muaacc').style.display = 'block';
+            document.getElementById("adminPanel").style.display = "none";
+            document.getElementById("userBadge").innerText = "CUSTOMER";
+            if(currentUser.locked) document.getElementById("lockedBadge").classList.remove("hidden");
+            else document.getElementById("lockedBadge").classList.add("hidden");
+        }
+        updateLanguage();
+    }
+
+    function clearAdminSections() {
+        document.getElementById("adminUsersList").innerHTML = "";
+        document.getElementById("adminPendingList").innerHTML = "";
+        document.getElementById("adminAccountsList").innerHTML = "";
+        document.getElementById("adminPurchasesList").innerHTML = "";
+    }
+
+    function loadUserData() {
+        let users = getUsers();
+        let storedEmail = localStorage.getItem("currentUserEmail");
+        if(storedEmail) { let found = users.find(u => u.email === storedEmail); if(found) currentUser = JSON.parse(JSON.stringify(found)); }
+        if(!currentUser) return;
+        document.getElementById("userName").innerText = currentUser.name;
+        document.getElementById("userId").innerText = "ID: " + currentUser.id;
+        document.getElementById("userBalance").innerHTML = currentUser.balance.toLocaleString() + "đ<small> " + t("balance") + "</small>";
+        let totalSpent = currentUser.purchasedItems.reduce((sum,item)=>sum+item.price,0);
+        let totalRecharge = currentUser.napHistory.filter(h=>h.status==="approved").reduce((sum,h)=>sum+h.money,0);
+        document.getElementById("statsOverview").innerHTML = `${currentUser.purchasedItems.length} SP ĐÃ MUA • ${totalSpent.toLocaleString()}đ TỔNG CHI • ${totalRecharge.toLocaleString()}đ TỔNG NẠP`;
+        let refLink = `https://zalo.me/g/enirny585 start=${currentUser.id}`;
+        document.getElementById("refLinkDisplay").innerText = refLink;
+        document.getElementById("commissionAmount").innerText = (currentUser.commission || 0).toLocaleString() + "đ";
+        if(currentUser.locked) document.getElementById("lockedBadge").classList.remove("hidden");
+        else document.getElementById("lockedBadge").classList.add("hidden");
+        renderPurchasedHistory();
+        renderRecent();
+        renderNapHistory();
+    }
+
+    function updateUserInStorage() {
+        let users = getUsers();
+        let idx = users.findIndex(u => u.email === currentUser.email);
+        if(idx !== -1) users[idx] = currentUser;
+        saveUsers(users);
+        localStorage.setItem("currentUserEmail", currentUser.email);
+    }
+
+    function logout() { currentUser = null; localStorage.removeItem("currentUserEmail"); document.getElementById("appContainer").style.display = "none"; document.getElementById("authContainer").style.display = "block"; document.getElementById("loginEmail").value = ""; document.getElementById("loginPassword").value = ""; showToast("Đã đăng xuất", true); }
+    document.getElementById("showRegister")?.addEventListener("click", () => { clearLoginErrors(); document.getElementById("loginForm").classList.add("hidden"); document.getElementById("registerForm").classList.remove("hidden"); clearRegisterErrors(); });
+    document.getElementById("showLogin")?.addEventListener("click", () => { clearRegisterErrors(); document.getElementById("registerForm").classList.add("hidden"); document.getElementById("loginForm").classList.remove("hidden"); clearLoginErrors(); });
+    // Clear error on typing
+    const errMap = {loginEmail:'loginEmailErr', loginPassword:'loginPwdErr', regName:'regNameErr', regEmail:'regEmailErr', regPassword:'regPwdErr', regConfirm:'regConfirmErr'};
+    Object.entries(errMap).forEach(([inputId, errId]) => {
+        let el = document.getElementById(inputId);
+        if(el) el.addEventListener('input', () => { el.classList.remove('error'); let errEl = document.getElementById(errId); if(errEl) errEl.classList.remove('show'); });
+    });
+
+    const GAME_PACKAGES = {
+        "Fluorite": [
+            { name:"1 Ngày", price:70000 },
+            { name:"7 Ngày", price:220000 },
+            { name:"31 Ngày", price:350000 }
+        ],
+        "Migul Lite": [
+            { name:"1 Ngày", price:50000 },
+            { name:"7 Ngày", price:150000 },
+            { name:"30 Ngày", price:350000 }
+        ],
+        "Migul Pro": [
+            { name:"Test 1h", price:10000 },
+            { name:"1 Ngày", price:70000 },
+            { name:"7 Ngày", price:215000 },
+            { name:"30 Ngày", price:450000 }
+        ],
+        "CheatProxyVip iOS": [
+            { name:"1 Ngày 1 UID", price:30000 },
+            { name:"5 Ngày 1 UID", price:40000 },
+            { name:"Tuần 1 UID", price:80000 },
+            { name:"Tuần 5 UID", price:200000 },
+            { name:"Vĩnh Viễn 1 UID", price:300000 },
+            { name:"Vĩnh Viễn 5 UID", price:450000 }
+        ],
+        "Drip Client No Root": [
+            { name:"1 Ngày", price:40000 },
+            { name:"3 Ngày", price:60000 },
+            { name:"7 Ngày", price:100000 },
+            { name:"15 Ngày", price:130000 },
+            { name:"30 Ngày", price:200000 }
+        ],
+        "Chứng Chỉ+Unban": [
+            { name:"1 Năm KBH", price:80000 },
+            { name:"1 Năm BH 2 Tháng", price:120000 }
+        ],
+        "Proxy Drip ADR": [
+            { name:"1 Ngày", price:50000 },
+            { name:"1 Tuần", price:100000 },
+            { name:"1 Tháng", price:200000 }
+        ]
+    };
+    let packages = [];
+    let accountsProd = [ { name:"Acc Log GG", price:3000 }, { name:"Acc Rank Cao", price:15000 } ];
+    let selectedGame=null, selectedPackage=null, selectedAccount=null, qtyKey=1, qtyAcc=1;
+
+    function getStockForProduct(productFullName) {
+        let products = getProducts();
+        if(products[productFullName]) return products[productFullName].accounts.length;
+        return 0;
+    }
+
+    function renderPackages() {
+        if(!selectedGame) {
+            document.getElementById('packageList').innerHTML = `
+                <div style="text-align:center;padding:28px 16px;color:#555;border:1.5px dashed #252B50;border-radius:20px;">
+                    <div style="font-size:32px;margin-bottom:8px;">☝️</div>
+                    <div style="font-size:14px;">Chọn game/tool ở trên<br>để xem các gói và giá</div>
+                </div>`;
+            return;
+        }
+        let pkgs = GAME_PACKAGES[selectedGame] || [];
+        let html='';
+        pkgs.forEach(p=>{
+            let productKey = `${selectedGame} - ${p.name}`;
+            let stock = getStockForProduct(productKey);
+            let stockColor = stock === 0 ? '#FF4444' : '#00E39A';
+            let stockText = stock === 0 ? '❌ Hết hàng' : `📦 Còn ${stock}`;
+            let cls=(selectedPackage && selectedPackage.name===p.name)?'package-card selected':'package-card';
+            html+=`<div class="${cls}" onclick="selectPackage('${p.name.replace(/'/g,"\'")}')">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:15px;">${p.name}</strong>
+                    <div class="price">${p.price.toLocaleString()}đ</div>
+                </div>
+                <div style="color:${stockColor};font-size:12px;margin-top:4px;">${stockText}</div>
+            </div>`;
+        });
+        document.getElementById('packageList').innerHTML = html || '<div style="color:#aaa;text-align:center;padding:16px;">Chưa có gói nào</div>';
+    }
+    function selectPackage(name) { selectedPackage=packages.find(p=>p.name===name); qtyKey=1; document.getElementById('qtyVal').innerText=1; renderPackages(); updateBuyKeyButton(); }
+    function updateBuyKeyButton() { let btn=document.getElementById('buyKeyBtn'); if(selectedPackage && selectedGame) { btn.classList.add('active'); btn.innerText=`${t('buy_now')} - ${(selectedPackage.price*qtyKey).toLocaleString()}đ`; } else { btn.classList.remove('active'); btn.innerText=t('buy_now'); } }
+    function changeQty(d) {
+        if(!selectedGame || !selectedPackage) { showToast("⚠️ Chọn game và gói trước", false); return; }
+        let n = qtyKey + d;
+        let stock = getStockForProduct(`${selectedGame} - ${selectedPackage.name}`);
+        if(n < 1) return;
+        if(n > stock) { showToast(`❌ Chỉ còn ${stock} trong kho!`, false); return; }
+        qtyKey = n;
+        document.getElementById('qtyVal').innerText = qtyKey;
+        updateBuyKeyButton();
+    }
+    function renderAccounts() {
+        let html='';
+        accountsProd.forEach(a=>{
+            let stock = getStockForProduct(a.name);
+            let cls=(selectedAccount && selectedAccount.name===a.name)?'package-card selected':'package-card';
+            html+=`<div class="${cls}" onclick="selectAccount('${a.name}')"><strong>${a.name}</strong><div class="price">${a.price.toLocaleString()}đ</div><div class="stock">📦 Kho: ${stock}</div></div>`;
+        });
+        document.getElementById('accList').innerHTML=html;
+    }
+    function selectAccount(name) { selectedAccount=accountsProd.find(a=>a.name===name); renderAccounts(); updateBuyAccButton(); }
+    function updateBuyAccButton() { let btn=document.getElementById('buyAccBtn'); if(selectedAccount) { btn.classList.add('active'); btn.innerText=`${t('buy_now')} - ${(selectedAccount.price*qtyAcc).toLocaleString()}đ`; } else { btn.classList.remove('active'); btn.innerText=t('buy_now'); } }
+    function changeQtyAcc(d) {
+        let n=qtyAcc+d;
+        if(selectedAccount) {
+            let stock = getStockForProduct(selectedAccount.name);
+            if(n>=1 && n<=stock) qtyAcc=n;
+            else if(n>stock) showToast("Hết hàng!", false);
+            else if(n<1) return;
+        } else { if(n>=1) qtyAcc=n; else return; }
+        document.getElementById('qtyAccVal').innerText=qtyAcc; updateBuyAccButton();
+    }
+    function openGameSheet() { document.getElementById('gameSheet').style.display='flex'; }
+    function closeSheet(e) { if(e.target===document.getElementById('gameSheet')) document.getElementById('gameSheet').style.display='none'; }
+    function selectGame(game) {
+        selectedGame = game;
+        selectedPackage = null;
+        qtyKey = 1;
+        document.getElementById('qtyVal').innerText = 1;
+        // Load đúng packages của game này
+        packages = GAME_PACKAGES[game] || [];
+        // Hiển thị icon game
+        const gameIcons = {
+            "Fluorite":"💎","Migul Lite":"⚡","Migul Pro":"🔥","CheatProxyVip iOS":"📱",
+            "Drip Client No Root":"🌐","Chứng Chỉ+Unban":"🪪","Proxy Drip ADR":"📡"
+        };
+        let icon = gameIcons[game] || "🎮";
+        document.getElementById('selectedGameCard').innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:22px;">${icon}</span>
+                <div><div style="font-weight:700;">${game}</div><div style="font-size:11px;color:#6D5BFF;">${packages.length} gói có sẵn</div></div>
+            </div>
+            <span style="color:#00E39A;font-size:18px;">✓</span>`;
+        document.getElementById('gameSheet').style.display='none';
+        renderPackages();
+        updateBuyKeyButton();
+    }
+
+    function purchaseItem(productFullName, price, quantity) {
+        let products = getProducts();
+        let product = products[productFullName];
+        if(!product || product.accounts.length < quantity) { showToast(`⚠️ Sản phẩm ${productFullName} đã hết hàng!`, false); return false; }
+        let total = price * quantity;
+        if(currentUser.balance < total) { showToast("❌ Số dư không đủ!", false); return false; }
+        let purchasedAccounts = product.accounts.splice(0, quantity);
+        products[productFullName].accounts = product.accounts;
+        saveProducts(products);
+        currentUser.balance -= total;
+        for(let acc of purchasedAccounts) {
+            currentUser.purchasedItems = currentUser.purchasedItems || [];
+            currentUser.purchasedItems.unshift({ name: productFullName, price: price, date: new Date().toISOString().slice(0,10), accountInfo: { username: acc.username, password: acc.password, note: acc.note } });
+        }
+        currentUser.totalSpent = (currentUser.totalSpent || 0) + total;
+        currentUser.totalOrders = (currentUser.totalOrders || 0) + quantity;
+        currentUser.recentTransactions = currentUser.recentTransactions || [];
+        currentUser.recentTransactions.unshift({ name: currentUser.name, action: `đã mua ${quantity}x ${productFullName}`, time: new Date().toLocaleString() });
+        updateUserInStorage();
+        loadUserData();
+        renderPackages(); renderAccounts(); renderPurchasedHistory();
+        showToast(`✅ Đã mua ${quantity}x ${productFullName} thành công!`, true);
+        return true;
+    }
+
+    document.getElementById('buyKeyBtn')?.addEventListener('click', () => {
+        if(currentUser.locked) { showToast("Tài khoản đã bị khóa!", false); return; }
+        if(!selectedGame) { showToast('⚠️ Vui lòng chọn game/tool trước', false); return; }
+        if(!selectedPackage) { showToast('⚠️ Vui lòng chọn gói', false); return; }
+        purchaseItem(`${selectedGame} - ${selectedPackage.name}`, selectedPackage.price, qtyKey);
+    });
+    document.getElementById('buyAccBtn')?.addEventListener('click', () => {
+        if(currentUser.locked) { showToast("Tài khoản đã bị khóa!", false); return; }
+        if(selectedAccount) { purchaseItem(selectedAccount.name, selectedAccount.price, qtyAcc); }
+        else showToast('❌ Vui lòng chọn loại tài khoản', false);
+    });
+
+    function renderPurchasedHistory() {
+        let container = document.getElementById('purchasedHistory');
+        let html = '';
+        (currentUser.purchasedItems || []).forEach((item, idx) => {
+            html += `<div class="inventory-item" onclick="showAccountDetail(${idx})"><span>📦 ${item.name} - ${item.price.toLocaleString()}đ (${item.date})</span><span>🔍 Xem</span></div>`;
+        });
+        if(!html) html = `<div class="history-item">Không có dữ liệu</div>`;
+        container.innerHTML = html;
+    }
+    window.showAccountDetail = function(idx) {
+        let item = currentUser.purchasedItems[idx];
+        let detail = `<div class="account-detail"><strong>Tài khoản:</strong> ${item.accountInfo.username}<br><strong>Mật khẩu:</strong> ${item.accountInfo.password}<br><strong>Ghi chú:</strong> ${item.accountInfo.note || "Không có"}</div>`;
+        let modal = document.createElement('div');
+        modal.className = "sheet-overlay";
+        modal.style.display = "flex";
+        modal.innerHTML = `<div class="sheet"><h3>${item.name}</h3>${detail}<div class="close-qr-btn" onclick="this.parentElement.parentElement.remove()">Đóng</div></div>`;
+        document.body.appendChild(modal);
+    };
+
+    document.getElementById('qrBtn')?.addEventListener('click', () => {
+        if(currentUser.role === "admin") { showToast("Admin không cần nạp qua QR.", false); return; }
+        let amt = Number(document.getElementById('tienNap').value);
+        if(amt < 2000) { showToast('⚠️ Số tiền tối thiểu 2.000đ', false); return; }
+        let code = genRandomTxCode();
+        let txContent = `VTStore ${code}`;
+        showQrModal(amt, code, txContent);
+        let pending = getPending();
+        pending.push({ id: code, userId: currentUser.id, userEmail: currentUser.email, userName: currentUser.name, amount: amt, code: code, time: new Date().toLocaleString(), status: "pending" });
+        savePending(pending);
+        currentUser.napHistory = currentUser.napHistory || [];
+        currentUser.napHistory.unshift({ money: amt, code: code, time: new Date().toLocaleString(), status: "pending" });
+        updateUserInStorage();
+        loadUserData();
+        showToast("✅ Đã tạo QR, chờ Admin duyệt!", true);
+    });
+
+    function genRandomTxCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = 'VT';
+        for(let i=0;i<8;i++) code += chars[Math.floor(Math.random()*chars.length)];
+        return code;
+    }
+
+    function showQrModal(amount, txCode, content) {
+        // Tạo nội dung ngẫu nhiên nếu chưa có
+        if(!txCode) txCode = genRandomTxCode();
+        let txContent = `VTStore ${txCode}`;
+
+        // VietQR API - tự điền số tiền + nội dung vào ngân hàng khi quét
+        // MoMo dùng bank_id = "MOMO", STK = PSP2602316800000050
+        let vietqrUrl = `https://img.vietqr.io/image/MOMO-PSP2602316800000050-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(txContent)}&accountName=LE%20VAN%20TRUC`;
+
+        let container = document.getElementById('qrCodeContainer');
+        container.innerHTML = `
+            <div style="background:white;border-radius:20px;padding:12px;display:inline-block;margin-bottom:12px;box-shadow:0 4px 20px rgba(0,0,0,0.3);">
+                <img src="${vietqrUrl}" style="width:240px;border-radius:8px;display:block;" 
+                     onerror="this.parentElement.innerHTML=\'<div style=\"padding:20px;color:#333;font-size:13px;\">⚠️ Lỗi tải QR, vui lòng thử lại</div>\'"
+                     alt="QR MoMo">
+            </div>`;
+        document.getElementById('qrDetail').innerHTML = `
+            <div style="background:#121B3A;border-radius:16px;padding:12px;text-align:left;font-size:13px;line-height:2.2;">
+                <div>👤 <strong>LE VAN TRUC</strong></div>
+                <div>🏦 <strong>MoMo</strong> · PSP2602316800000050</div>
+                <div>💰 Số tiền: <strong style="color:#FFC72E;font-size:16px;">${amount.toLocaleString()}đ</strong></div>
+                <div>📝 Nội dung: <strong style="color:#6D5BFF;">${txContent}</strong></div>
+            </div>
+            <div style="margin-top:10px;padding:8px 12px;background:rgba(0,227,154,0.1);border-radius:12px;border:1px solid rgba(0,227,154,0.3);">
+                <div style="font-size:12px;color:#00E39A;font-weight:600;">✅ QR tự điền số tiền & nội dung</div>
+                <div style="font-size:11px;color:#aaa;margin-top:2px;">Mở app ngân hàng bất kỳ → Quét mã → Kiểm tra & xác nhận</div>
+            </div>`;
+        document.getElementById('qrModal').style.display='flex';
+    }
+    function closeQrModal(e) { if(!e || e.target===document.getElementById('qrModal')|| e===undefined) document.getElementById('qrModal').style.display='none'; }
+
+    function showToast(msg, isSuccess) {
+        let toast = document.getElementById('toastMsg');
+        toast.innerText = msg;
+        toast.style.background = isSuccess ? '#00E39A' : '#FF4444';
+        toast.style.color = isSuccess ? '#080A16' : '#fff';
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    }
+    function copyRefLink() { navigator.clipboard.writeText(document.getElementById('refLinkDisplay').innerText); showToast("✅ Đã copy link giới thiệu", true); }
+
+    function computeTopDepositors() {
+        let users = getUsers();
+        let topList = [];
+        users.forEach(user => {
+            if(user.role !== "admin") {
+                let totalApproved = (user.napHistory || []).filter(h => h.status === "approved").reduce((sum, h) => sum + h.money, 0);
+                topList.push({ name: user.name, total: totalApproved });
+            }
+        });
+        topList.sort((a,b) => b.total - a.total);
+        return topList.slice(0, 10);
+    }
+
+    function renderTopList() {
+        let top = computeTopDepositors();
+        let html = '';
+        if(top.length === 0) { html = `<div class="history-item">Không có dữ liệu</div>`; }
+        else { top.forEach((user, idx) => { let medal = idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`${idx+1}.`; html+=`<div class="history-item"><div>${medal} ${user.name}</div><div class="price">${user.total.toLocaleString()}đ</div></div>`; }); }
+        document.getElementById('topList').innerHTML = html;
+    }
+
+    // ===== ADMIN =====
+    function renderAdminUsersList() {
+        let users = getUsers();
+        let html = '';
+        users.forEach(u => {
+            if(u.role !== "admin") {
+                html += `<div class="user-item">
+                    <div><strong>${u.name}</strong> (${u.email})<br>ID: ${u.id}<br>Trạng thái: ${u.locked ? '🔴 Đã khóa' : '🟢 Hoạt động'}<br>Số dư: ${u.balance.toLocaleString()}đ</div>
+                    <div style="margin-top:8px;">
+                        ${u.locked ? `<button class="unlock-btn" onclick="window.toggleLock('${u.email}')">🔓 Mở khóa</button>` : `<button class="lock-btn" onclick="window.toggleLock('${u.email}')">🔒 Khóa</button>`}
+                        <button class="add-account-btn" onclick="window.addDirectBalance('${u.email}')">💰 Cộng tiền</button>
+                    </div>
+                </div>`;
+            }
+        });
+        if(!html) html = `<div class="history-item">Không có người dùng</div>`;
+        document.getElementById("adminUsersList").innerHTML = html;
+    }
+    window.toggleLock = function(email) {
+        let users = getUsers();
+        let idx = users.findIndex(u => u.email === email);
+        if(idx !== -1) {
+            users[idx].locked = !users[idx].locked;
+            saveUsers(users);
+            renderAdminUsersList();
+            showToast(`Đã ${users[idx].locked ? "khóa" : "mở khóa"} ${email}`, true);
+        }
+    };
+    window.addDirectBalance = function(email) {
+        // Dùng modal inline thay vì prompt
+        let users = getUsers();
+        let user = users.find(u => u.email === email);
+        if(!user) return;
+        let modal = document.createElement('div');
+        modal.className = "sheet-overlay";
+        modal.style.display = "flex";
+        modal.style.zIndex = "9500";
+        modal.innerHTML = `
+            <div class="modal-box" style="background:#0F1630;border-radius:28px;padding:24px 20px;width:92%;max-width:360px;border:1px solid rgba(79,93,255,0.4);">
+                <h3 style="text-align:center;color:#FFC72E;margin-bottom:12px;">💰 Cộng tiền cho</h3>
+                <div style="text-align:center;color:#aaa;margin-bottom:16px;font-size:13px;">${user.name} (${email})</div>
+                <div style="font-size:12px;color:#aaa;margin-bottom:4px;">Số tiền cần cộng</div>
+                <input type="number" id="balanceInput_${email.replace(/[@.]/g,'_')}" value="50000" style="width:100%;padding:13px 16px;border-radius:50px;border:1px solid rgba(79,93,255,0.3);background:#121B3A;color:white;font-size:16px;outline:none;margin-bottom:4px;">
+                <div class="modal-actions" style="display:flex;gap:10px;margin-top:16px;">
+                    <button style="flex:1;padding:13px;border-radius:50px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#aaa;cursor:pointer;" onclick="this.closest('.sheet-overlay').remove()">Hủy</button>
+                    <button style="flex:2;padding:13px;border-radius:50px;border:none;background:linear-gradient(95deg,#4F5DFF,#6D5BFF);color:white;font-weight:700;cursor:pointer;" onclick="
+                        let val = Number(document.getElementById('balanceInput_${email.replace(/[@.]/g,'_')}').value);
+                        if(!val || val<=0){return;}
+                        let users = getUsers();
+                        let idx = users.findIndex(u=>u.email==='${email}');
+                        if(idx!==-1){
+                            users[idx].balance+=val;
+                            users[idx].totalRecharge+=val;
+                            users[idx].napHistory=users[idx].napHistory||[];
+                            users[idx].napHistory.unshift({money:val,code:'ADMIN_'+Date.now(),time:new Date().toLocaleString(),status:'approved'});
+                            saveUsers(users);
+                            if(currentUser&&currentUser.email==='${email}'){currentUser=users[idx];loadUserData();}
+                            renderAdminUsersList(); renderTopList();
+                            showToast('✅ Đã cộng '+val.toLocaleString()+'đ cho ${user.name}', true);
+                        }
+                        this.closest('.sheet-overlay').remove();
+                    ">✅ Xác nhận cộng tiền</button>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+    };
+
+    function renderAdminPendingList() {
+        let pending = getPending();
+        let html = '';
+        pending.forEach(p => {
+            if(p.status === "pending") {
+                html += `<div class="deposit-item">
+                    <div>💰 ${p.amount.toLocaleString()}đ</div>
+                    <div>👤 ${p.userName} (${p.userEmail})</div>
+                    <div>🕒 ${p.time}</div>
+                    <button class="approve-btn" onclick="window.approveDeposit('${p.id}')">✅ Duyệt</button>
+                </div>`;
+            }
+        });
+        if(!html) html = `<div class="history-item">Không có lệnh nạp chờ duyệt</div>`;
+        document.getElementById("adminPendingList").innerHTML = html;
+    }
+    window.approveDeposit = function(id) {
+        let pending = getPending();
+        let idx = pending.findIndex(p => p.id === id);
+        if(idx !== -1 && pending[idx].status === "pending") {
+            pending[idx].status = "approved";
+            let users = getUsers();
+            let userIdx = users.findIndex(u => u.id === pending[idx].userId);
+            if(userIdx !== -1) {
+                users[userIdx].balance += pending[idx].amount;
+                users[userIdx].totalRecharge += pending[idx].amount;
+                let napIdx = users[userIdx].napHistory.findIndex(n => n.code === pending[idx].id);
+                if(napIdx !== -1) users[userIdx].napHistory[napIdx].status = "approved";
+                else users[userIdx].napHistory.unshift({ money: pending[idx].amount, code: pending[idx].code, time: pending[idx].time, status: "approved" });
+                users[userIdx].recentTransactions = users[userIdx].recentTransactions || [];
+                users[userIdx].recentTransactions.unshift({ name: users[userIdx].name, action: `nạp ${pending[idx].amount.toLocaleString()}đ`, time: new Date().toLocaleString() });
+                saveUsers(users);
+                if(currentUser && currentUser.id === pending[idx].userId) { currentUser = users[userIdx]; loadUserData(); }
+            }
+            savePending(pending);
+            renderAdminPendingList();
+            renderTopList();
+            showToast(`✅ Đã duyệt nạp ${pending[idx].amount.toLocaleString()}đ`, true);
+        }
+    };
+
+    // ===== ADMIN QUẢN LÝ TÀI KHOẢN (FIX CHÍNH - DÙNG MODAL THAY PROMPT) =====
+    let _currentAddProdName = null;
+
+    function renderAdminAccountsList() {
+        let products = getProducts();
+        // Group theo game
+        let gameGroups = {};
+        for(let [prodName, prodData] of Object.entries(products)) {
+            let parts = prodName.split(' - ');
+            let gameName = parts[0];
+            if(!gameGroups[gameName]) gameGroups[gameName] = [];
+            gameGroups[gameName].push({ prodName, prodData });
+        }
+        let html = `<div class="section-title">📦 Quản lý Kho Key / Tài Khoản</div>`;
+        // Acc trước
+        let accItems = Object.entries(products).filter(([k,v])=>v.type==='account');
+        if(accItems.length > 0) {
+            html += `<div style="font-weight:700;color:#FFC72E;margin:12px 0 6px;">👥 Tài Khoản</div>`;
+            accItems.forEach(([prodName, prodData]) => {
+                let sc = prodData.accounts.length===0?'#FF4444':'#00E39A';
+                let pn = prodName.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+                html += `<div class="stats-card" style="margin-bottom:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <strong style="font-size:14px;">${prodName}</strong>
+                        <span style="color:${sc};font-weight:700;font-size:13px;">📦 ${prodData.accounts.length}</span>
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:8px;">
+                        <button class="add-account-btn" style="flex:1;border-radius:50px;font-size:13px;" onclick="openAddAccountModal('${pn}')">➕ Thêm</button>
+                        <button style="flex:1;background:#121B3A;color:#aaa;border:none;padding:6px;border-radius:50px;cursor:pointer;font-size:13px;" onclick="toggleAccDetail('detail_${prodName.replace(/[^a-z0-9]/gi,'_')}')">📋 Xem</button>
+                    </div>
+                    <div id="detail_${prodName.replace(/[^a-z0-9]/gi,'_')}" style="display:none;margin-top:8px;">
+                        ${prodData.accounts.length===0?'<div style="color:#aaa;font-size:12px;text-align:center;padding:8px;">Kho trống</div>':prodData.accounts.map((acc,i)=>`<div style="background:#121B3A;border-radius:12px;padding:8px;margin-bottom:4px;font-size:12px;"><div>🔐 <b>${acc.username}</b> / 🔑 ${acc.password}</div>${acc.note?`<div style="color:#aaa;">📝 ${acc.note}</div>`:''}<button onclick="window.deleteAccount('${pn}',${i})" style="margin-top:4px;background:#FF4444;color:white;border:none;padding:3px 10px;border-radius:20px;cursor:pointer;font-size:11px;">❌ Xóa</button></div>`).join('')}
+                    </div>
+                </div>`;
+            });
+        }
+        // Game groups
+        html += `<div style="font-weight:700;color:#6D5BFF;margin:16px 0 6px;">🔑 Key Theo Game</div>`;
+        for(let [gameName, items] of Object.entries(gameGroups)) {
+            if(items.every(i=>i.prodData.type==='account')) continue;
+            let totalStock = items.reduce((s,i)=>s+i.prodData.accounts.length,0);
+            let gid = gameName.replace(/[^a-z0-9]/gi,'_');
+            html += `<div class="stats-card" style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="toggleAccDetail('game_${gid}')">
+                    <strong style="font-size:15px;">🎮 ${gameName}</strong>
+                    <span style="color:${totalStock===0?'#FF4444':'#00E39A'};font-weight:700;">📦 ${totalStock} key</span>
+                </div>
+                <div id="game_${gid}" style="display:none;margin-top:10px;">`;
+            items.forEach(({prodName, prodData}) => {
+                let sc = prodData.accounts.length===0?'#FF4444':'#00E39A';
+                let pkgName = prodName.includes(' - ') ? prodName.split(' - ').slice(1).join(' - ') : prodName;
+                let pn = prodName.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+                html += `<div style="background:#0B1025;border-radius:14px;padding:10px;margin-bottom:6px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:13px;font-weight:600;">${pkgName}</span>
+                        <span style="color:${sc};font-size:12px;font-weight:700;">${prodData.accounts.length} key</span>
+                    </div>
+                    <button class="add-account-btn" style="margin-top:6px;width:100%;border-radius:40px;font-size:12px;padding:6px;" onclick="openAddAccountModal('${pn}')">➕ Thêm Key</button>
+                    ${prodData.accounts.length>0?`<details style="margin-top:6px;"><summary style="cursor:pointer;font-size:12px;color:#aaa;">📋 Xem key (${prodData.accounts.length})</summary><div style="margin-top:6px;">${prodData.accounts.map((acc,i)=>`<div style="background:#121B3A;border-radius:10px;padding:8px;margin-bottom:4px;font-size:12px;"><div>🔐 <b>${acc.username}</b></div><div>🔑 ${acc.password}</div>${acc.note?`<div style="color:#aaa;">📝 ${acc.note}</div>`:''}<button onclick="window.deleteAccount('${pn}',${i})" style="margin-top:4px;background:#FF4444;color:white;border:none;padding:3px 10px;border-radius:20px;cursor:pointer;font-size:11px;">❌ Xóa</button></div>`).join('')}</div></details>`:''}
+                </div>`;
+            });
+            html += `</div></div>`;
+        }
+        document.getElementById("adminAccountsList").innerHTML = html;
+    }
+    function toggleAccDetail(id) {
+        let el = document.getElementById(id);
+        if(el) el.style.display = el.style.display==='none' ? 'block' : 'none';
+    }
+
+    function openAddAccountModal(prodName) {
+        _currentAddProdName = prodName;
+        document.getElementById('addAccProdName').innerText = '📦 ' + prodName;
+        document.getElementById('addAccUsername').value = '';
+        document.getElementById('addAccPassword').value = '';
+        document.getElementById('addAccNote').value = '';
+        document.getElementById('addAccountModal').style.display = 'flex';
+        setTimeout(() => document.getElementById('addAccUsername').focus(), 100);
+    }
+
+    function closeAddAccountModal() {
+        document.getElementById('addAccountModal').style.display = 'none';
+        _currentAddProdName = null;
+    }
+
+    function saveNewAccount() {
+        let username = document.getElementById('addAccUsername').value.trim();
+        let password = document.getElementById('addAccPassword').value.trim();
+        let note = document.getElementById('addAccNote').value.trim();
+        if(!username || !password) { showToast('⚠️ Vui lòng nhập tên đăng nhập và mật khẩu!', false); return; }
+        let products = getProducts();
+        if(!products[_currentAddProdName]) { showToast('❌ Không tìm thấy sản phẩm!', false); return; }
+        products[_currentAddProdName].accounts.push({ username, password, note });
+        saveProducts(products);
+        closeAddAccountModal();
+        renderAdminAccountsList();
+        renderPackages();
+        renderAccounts();
+        showToast(`✅ Đã thêm 1 mục vào kho "${_currentAddProdName}"`, true);
+    }
+
+    // Đóng modal khi click nền
+    document.getElementById('addAccountModal').addEventListener('click', function(e) {
+        if(e.target === this) closeAddAccountModal();
+    });
+
+    window.deleteAccount = function(prodName, index) {
+        let products = getProducts();
+        let acc = products[prodName]?.accounts[index];
+        if(!acc) return;
+        // Dùng modal xác nhận thay vì confirm()
+        let modal = document.createElement('div');
+        modal.className = "sheet-overlay";
+        modal.style.display = "flex";
+        modal.style.zIndex = "9500";
+        modal.innerHTML = `
+            <div class="modal-box" style="background:#0F1630;border-radius:28px;padding:24px 20px;width:92%;max-width:340px;border:1px solid rgba(255,68,68,0.4);text-align:center;">
+                <div style="font-size:36px;margin-bottom:12px;">🗑️</div>
+                <h3 style="color:#FF4444;margin-bottom:8px;">Xác nhận xóa</h3>
+                <div style="font-size:13px;color:#aaa;margin-bottom:16px;">
+                    <strong style="color:#fff;">${acc.username}</strong><br>từ kho <strong style="color:#FFC72E;">${prodName}</strong>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button style="flex:1;padding:13px;border-radius:50px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#aaa;cursor:pointer;" onclick="this.closest('.sheet-overlay').remove()">Hủy</button>
+                    <button style="flex:1;padding:13px;border-radius:50px;border:none;background:#FF4444;color:white;font-weight:700;cursor:pointer;" onclick="
+                        let products = getProducts();
+                        products['${prodName.replace(/'/g,"\\'")}'].accounts.splice(${index},1);
+                        saveProducts(products);
+                        renderAdminAccountsList(); renderPackages(); renderAccounts();
+                        showToast('🗑️ Đã xóa', true);
+                        this.closest('.sheet-overlay').remove();
+                    ">Xóa</button>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+    };
+
+    function renderAdminPurchasesList() {
+        let users = getUsers();
+        let html = `<div class="section-title">📜 Lịch sử mua hàng</div>`;
+        let hasData = false;
+        users.forEach(user => {
+            if(user.purchasedItems && user.purchasedItems.length > 0) {
+                hasData = true;
+                html += `<div class="stats-card"><strong>👤 ${user.name} (${user.email})</strong><br>`;
+                user.purchasedItems.forEach(item => {
+                    html += `<div style="border-top:1px solid rgba(79,93,255,0.15);margin-top:8px;padding-top:8px;">📦 ${item.name} - ${item.price.toLocaleString()}đ - ${item.date}`;
+                    if(item.accountInfo) html += `<br>🔐 ${item.accountInfo.username} / 🔑 ${item.accountInfo.password}`;
+                    html += `</div>`;
+                });
+                html += `</div>`;
+            }
+        });
+        if(!hasData) html += `<div class="history-item">Chưa có đơn hàng nào</div>`;
+        document.getElementById("adminPurchasesList").innerHTML = html;
+    }
+
+    function renderNapHistory() {
+        let html='';
+        (currentUser.napHistory||[]).forEach(h=>{
+            html+=`<div class="history-item"><span style="color:#00E39A">+${h.money.toLocaleString()}đ</span><span style="font-size:11px;color:#aaa;">${h.code}</span><span style="font-size:11px;color:#aaa;">${h.time}</span><span class="${h.status==='approved'?'approved':'pending'}">${h.status==='approved'?'✅ Đã duyệt':'⏳ Chờ'}</span></div>`;
+        });
+        document.getElementById('napHistory').innerHTML=html||`<div class="history-item">Chưa có lịch sử nạp</div>`;
+    }
+    function renderRecent() {
+        let html='';
+        (currentUser.recentTransactions||[]).forEach(rt=>{ html+=`<div class="history-item"><span>${rt.name}</span><span>${rt.action}</span><span style="font-size:11px;color:#aaa;">${rt.time}</span></div>`; });
+        document.getElementById('recentTrans').innerHTML=html||`<div class="history-item">Chưa có giao dịch</div>`;
+    }
+
+    function renderAll() { renderPackages(); renderAccounts(); renderNapHistory(); renderTopList(); renderRecent(); renderPurchasedHistory(); updateBuyKeyButton(); updateBuyAccButton(); }
+
+    document.querySelectorAll('.tab-item').forEach(tab=>{
+        tab.addEventListener('click',()=>{
+            document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
+            tab.classList.add('active');
+            let pageId = tab.getAttribute('data-page');
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+            let activePage = document.getElementById(`page-${pageId}`);
+            if(activePage) activePage.classList.add('active');
+        });
+    });
+
+    const extraKeys = {
+        vi: { view_detail:"Xem chi tiết", no_data:"Không có dữ liệu", username:"Tài khoản", password:"Mật khẩu", note:"Ghi chú", approve:"Duyệt", pending:"Chờ duyệt", approved:"Đã duyệt", status:"Trạng thái", active:"Hoạt động", lock:"Khóa", unlock:"Mở khóa", add_balance:"Cộng tiền", stock:"Tồn kho", add_account:"Thêm tài khoản", account_list:"Danh sách tài khoản", no_account:"Chưa có tài khoản" },
+        en: { view_detail:"View details", no_data:"No data", username:"Username", password:"Password", note:"Note", approve:"Approve", pending:"Pending", approved:"Approved", status:"Status", active:"Active", lock:"Lock", unlock:"Unlock", add_balance:"Add balance", stock:"Stock", add_account:"Add account", account_list:"Account list", no_account:"No account" }
+    };
+    for(let lang of ['vi','en']) Object.assign(translations[lang], extraKeys[lang]);
+
+    function showFieldError(inputId, errId, msg) {
+        let input = document.getElementById(inputId);
+        let err = document.getElementById(errId);
+        if(input) input.classList.add('error');
+        if(err) { err.innerText = msg; err.classList.add('show'); }
+    }
+    function clearLoginErrors() {
+        ['loginEmail','loginPassword'].forEach(id => { let el=document.getElementById(id); if(el) el.classList.remove('error'); });
+        ['loginEmailErr','loginPwdErr'].forEach(id => { let el=document.getElementById(id); if(el) el.classList.remove('show'); });
+    }
+    function clearRegisterErrors() {
+        ['regName','regEmail','regPassword','regConfirm'].forEach(id => { let el=document.getElementById(id); if(el) el.classList.remove('error'); });
+        ['regNameErr','regEmailErr','regPwdErr','regConfirmErr'].forEach(id => { let el=document.getElementById(id); if(el) el.classList.remove('show'); });
+    }
+
+        initData();
+    let savedEmail = localStorage.getItem("currentUserEmail");
+    if(savedEmail) { let users = getUsers(); let found = users.find(u=>u.email===savedEmail); if(found) { currentUser = JSON.parse(JSON.stringify(found)); showApp(); } else document.getElementById("authContainer").style.display = "block"; }
+    else document.getElementById("authContainer").style.display = "block";
+    updateLanguage();
+</script>
+</body>
+</html>
